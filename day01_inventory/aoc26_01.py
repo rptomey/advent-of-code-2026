@@ -1,9 +1,8 @@
 import sys
 import os
 import time
-import re
-import copy
 import math
+import heapq
 from collections import Counter
 
 # Add the parent directory to sys.path so we can find aoc_utils
@@ -41,8 +40,14 @@ def part1(data):
 
 
 def part2(data):
-    """Solve part 2."""
-    pass
+    """Solve part 2: return the product of the 3 least common IDs as integers."""
+    counts = Counter(data)
+    # Use heapq for efficiently finding the smallest 3 instead of sorting the entire list,
+    # which is how counts.most_common()[:-4:-1] would handle it.
+    bottom_3_elements = heapq.nsmallest(3, counts.items(), key=lambda x: x[1])
+    bottom_3_ids_int = [int(item_id) for item_id, _ in bottom_3_elements]
+    result = math.prod(bottom_3_ids_int)
+    return result
 
 def solve(puzzle_input):
     """Solve the puzzle for the given input."""
