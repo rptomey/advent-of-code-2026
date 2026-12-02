@@ -10,8 +10,9 @@ FORWARD_RANK = {"r": 1, "o": 2, "y": 3, "g": 4, "b": 5, "v": 6}
 def get_waypoint_distance(start_point, end_point):
     """
     Return step distance (1 to 6) moving forward along r -> o -> y -> g -> b -> v.
+    v loops around back to r.
 
-    Uses 1-based positions from FORWARD_RANK so end - start gives the forward
+    Uses 1-based positions from FORWARD_RANK so end minus start gives the forward
     step count, and adding 6 when < 1 wraps around the 6-color cycle.
 
     Examples (using FORWARD_RANK: r=1, o=2, y=3, g=4, b=5, v=6):
@@ -41,7 +42,7 @@ def get_total_distance(waypoints, start="r"):
 
 def parse(file_name):
     """Parse input into a list of waypoint color characters."""
-    # Assumes a single-line program; returns the first non-empty line.
+    # Assumes a single-line txt file; returns the first non-empty line.
     with open(file_name) as f:
         for line in f:
             cleaned = line.strip()
