@@ -1,8 +1,6 @@
 import sys
 import os
 import time
-import re
-import copy
 
 # Add the parent directory to sys.path so we can find aoc_utils
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
