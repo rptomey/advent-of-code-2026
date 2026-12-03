@@ -7,42 +7,20 @@ import copy
 # Add the parent directory to sys.path so we can find aoc_utils
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-# Import my helper functions, if needed
-from aoc_utils.span_methods import merge_spans
-from aoc_utils.distance_methods import point_to_point_distance as p_dist
+# Import my helper functions
+from aoc_utils.grid_methods import in_bounds, find_points
 
 # To run, go to the folder in the terminal, and enter:
 # python <code-filename.py> <input-filename.txt>
 
-# Don't forget to use `copy.copy(thing)` or `copy.deepcopy(thing)`
-# to make changes to a thing without impacting the original version.
-
 def parse(file_name):
     """Parse input into tree coordinates and inclusive max bounds."""
-    trees = set()
-    max_x = -1
-    max_y = -1
-    row_idx = 0
-
-    with open(file_name, encoding="utf-8") as f:
-        for line in f:
-            row = line.strip()
-            if not row:
-                continue
-
-            max_x = max(max_x, len(row) - 1)
-            max_y = row_idx
-
-            for x, char in enumerate(row):
-                if char == "#":
-                    trees.add((x, row_idx))
-
-            row_idx += 1
+    found = find_points(file_name, target_char="#")
 
     return {
-        "trees": trees,
-        "max_x": max(0, max_x),
-        "max_y": max(0, max_y),
+        "trees": found["points"],
+        "max_x": found["max_x"],
+        "max_y": found["max_y"]
     }
 
 def part1(data):
@@ -114,9 +92,9 @@ def part2(data):
             t4y = (y1 + y2 - dx) // 2
 
             # Fast grid boundary check before doing set lookups.
-            if not (0 <= t3x <= max_x and 0 <= t3y <= max_y):
+            if not in_bounds(t3x, t3y, max_x, max_y):
                 continue
-            if not (0 <= t4x <= max_x and 0 <= t4y <= max_y):
+            if not in_bounds(t4x, t4y, max_x, max_y):
                 continue
 
             t3 = (t3x, t3y)
