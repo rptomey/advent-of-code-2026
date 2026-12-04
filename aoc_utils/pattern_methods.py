@@ -1,11 +1,12 @@
-def shortest_cycle_length(seq, wildcard="?"):
+def shortest_cycle_length(seq, wildcard=None):
     """
     Find the shortest repeating cycle length that can generate `seq`.
 
     Tests candidate cycle lengths from 1 up to len(seq), tracking the
     required element for each position (`slot = i % cycle_len`) in `expected`.
-    Wildcard elements can match anything, so they are skipped. Truncated trailing
-    repetitions at the end of `seq` are allowed.
+    If `wildcard` is provided, matching elements are skipped (treated as able
+    to match any value). Truncated trailing repetitions at the end of `seq`
+    are allowed.
 
     Example 1 — mismatch then match on "rgbrgbrgb":
       cycle_len = 1: expected = [None]
