@@ -1,5 +1,12 @@
 import sys
+import os
 import time
+
+# Add the parent directory to sys.path so we can find aoc_utils
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+# Import my helper functions
+from aoc_utils.pattern_methods import shortest_cycle_length
 
 # To run, go to the folder in the terminal, and enter:
 # python <code-filename.py> <input-filename.txt>
@@ -24,31 +31,8 @@ def min_instructions(barcode):
         i=0..2 ('r','g','b') -> fills slots 0, 1, 2 -> ['r', 'g', 'b']
         i=3..8 ('r','g','b','r','g','b') -> all match expected[i % 3] -> valid!
     """
-    n = len(barcode)
-
-    for cycle_len in range(1, n + 1):
-        # Track the required color for each position in a repeating cycle of this length.
-        expected = [None] * cycle_len
-        valid = True
-
-        for i, ch in enumerate(barcode):
-            # '?' acts as a wildcard and does not constrain the cycle slot.
-            if ch == "?":
-                continue
-
-            # Map barcode index `i` to its corresponding position within the cycle.
-            slot = i % cycle_len
-            if expected[slot] is None:
-                expected[slot] = ch
-            elif expected[slot] != ch:
-                valid = False
-                break
-
-        if valid:
-            return cycle_len
-
-    # Worst case: no shorter repeating cycle fits, so each character is its own instruction.
-    return n
+    # Slotting in my brand new helper function but keeping the comment and separate method for clarity.
+    return shortest_cycle_length(barcode, wildcard="?")
 
 def parse(file_name):
     """Parse input"""
