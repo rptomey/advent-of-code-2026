@@ -4,6 +4,7 @@ import time
 import re
 import copy
 import functools
+import numpy as np
 
 # Add the parent directory to sys.path so we can find aoc_utils
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -50,6 +51,58 @@ def _unpack_line(line):
 
     return pt, details
 
+def _to_equation(pt, details):
+    """Turn one parsed instruction into (coeffs, (cx, cy))."""
+    match details["cat"]:
+        case "known":
+            # "A is at 10,20"  →  1·A = (10, 20)
+            return {pt: 1}, details["coord"]
+
+        case "shift":
+            # "B is +17,-161 from A"  →  B = A + (17, -161)
+            #                         →  1·B − 1·A = (17, -161)
+            dep = details["depends"][0]
+            return {pt: 1, dep: -1}, details["adj"]
+
+        case "between":
+            # "D is between E and B"  →  D = (E + B) / 2
+            #                         →  2·D − 1·E − 1·B = (0, 0)
+            a, b = details["depends"]
+            coeffs = {pt: 2}
+            coeffs[a] = coeffs.get(a, 0) - 1
+            coeffs[b] = coeffs.get(b, 0) - 1
+            return coeffs, (0, 0)
+
+def _solve_location(instructions, target):
+    """Solve every instruction as a linear system and return target's (x, y)."""
+    equations = [_to_equation(pt, details) for pt, details in instructions]
+
+    # Give every name its own column number (0, 1, 2, ...)
+    columns = {}
+    for coeffs, _ in equations:
+        for name in coeffs:
+            if name not in columns:
+                columns[name] = len(columns)
+
+    # One row per equation, one column per name
+    A = np.zeros((len(equations), len(columns)))
+    bx = np.zeros(len(equations))
+    by = np.zeros(len(equations))
+
+    # Fill in each row from its equation
+    for row, (coeffs, (cx, cy)) in enumerate(equations):
+        for name, coef in coeffs.items():
+            A[row, columns[name]] = coef
+        bx[row] = cx
+        by[row] = cy
+
+    # Solve A · xs = bx and A · ys = by (same coefficients, different constants)
+    xs = np.linalg.lstsq(A, bx, rcond=None)[0]
+    ys = np.linalg.lstsq(A, by, rcond=None)[0]
+
+    col = columns[target]
+    return (round(xs[col]), round(ys[col]))
+
 def _find_target_location(data, target):
     """
     Using recursion, follow the chain of definitions until we can locate the target.
@@ -83,25 +136,25 @@ def _find_target_location(data, target):
 
 def parse(file_name):
     """Parse input"""
-    data = {}
+    data = []
 
     # First just get the stuff out of the file
     with open(file_name) as f:
         for line in f:
             if line != "\n":
-                key, value = _unpack_line(line.strip())
-                data[key] = value
+                data.append(_unpack_line(line.strip()))
     
     return data
 
 def part1(data):
     """Solve part 1: follow a chain of directions to find SHOVEL."""
-    target_location = _find_target_location(data, "SHOVEL")
+    data_dict = dict(data)
+    target_location = _find_target_location(data_dict, "SHOVEL")
     return f"{target_location[0]},{target_location[1]}"
 
 def part2(data):
-    """Solve part 2: follow a chain of directions to find X."""
-    target_location = _find_target_location(data, "X")
+    """Solve part 2: use linear algebra to find X."""
+    target_location = _solve_location(data, "X")
     return f"{target_location[0]},{target_location[1]}"
 
 def solve(puzzle_input):
