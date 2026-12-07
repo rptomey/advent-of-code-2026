@@ -93,3 +93,22 @@ def parse_grid(file_name, include_chars=None):
         "max_x": max(0, max_x),
         "max_y": max(0, max_y),
     }
+
+def orient_point(x, y, k):
+    """
+    Apply one of the 8 rotations/flips of a square grid to a 2D coordinate (x, y).
+
+    k = 0-3 rotate by 0, 90, 180, 270 degrees; k = 4-7 do the same after a horizontal flip.
+    Loop `for k in range(8)` to try every orientation.
+    Rotations/flips are about the origin, so add any translation afterward.
+
+    :param x: Horizontal coordinate.
+    :param y: Vertical coordinate.
+    :param k: Orientation index from 0 to 7.
+    :return: Transformed (x, y) tuple.
+    """
+    if k >= 4:
+        x = -x
+    for _ in range(k % 4):
+        x, y = -y, x
+    return x, y

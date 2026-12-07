@@ -4,6 +4,12 @@ import time
 import re
 import networkx as nx
 
+# Add the parent directory to sys.path so we can find aoc_utils
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+# Import my helper functions, if needed
+from aoc_utils.grid_methods import orient_point
+
 # To run, go to the folder in the terminal, and enter:
 # python <code-filename.py> <input-filename.txt>
 
@@ -65,22 +71,17 @@ def part2(data):
 
     coords = _grid_coords(data)
 
-    # The 8 ways to rotate/flip a square grid, as (gx, gy) -> (x, y) functions
-    orientations = [
-        lambda x, y: (x, y), lambda x, y: (-y, x), lambda x, y: (-x, -y), lambda x, y: (y, -x),
-        lambda x, y: (-x, y), lambda x, y: (y, x), lambda x, y: (x, -y), lambda x, y: (-y, -x),
-    ]
-
-    for orient in orientations:
+    # Try each of the 8 ways to rotate/flip the grid
+    for k in range(8):
         # Anchor light 1 to fix the translation, then check the other anchors line up
-        ox, oy = orient(*coords["1"])
+        ox, oy = orient_point(*coords["1"], k)
         tx, ty = known["1"][0] - ox, known["1"][1] - oy
 
         if all(
-            (orient(*coords[light])[0] + tx, orient(*coords[light])[1] + ty) == pos
+            (orient_point(*coords[light], k)[0] + tx, orient_point(*coords[light], k)[1] + ty) == pos
             for light, pos in known.items()
         ):
-            x, y = orient(*coords[target])
+            x, y = orient_point(*coords[target], k)
             return f"{x + tx},{y + ty}"
 
     return None
