@@ -51,44 +51,32 @@ def part1(data):
         
     return "".join(password[start-1:start+length-1])
 
+def _ceil_inv_triangle(m: int) -> int:
+    """Smallest integer k >= 1 such that k * (k + 1) // 2 >= m (exact integer math)."""
+    # Since k*(k+1)/2 >= m  <=>  8*m <= (2*k + 1)^2 - 1  <=>  (2*k + 1)^2 >= 8*m + 1
+    root = math.isqrt(8 * m + 1)
+    if root * root < 8 * m + 1:
+        root += 1
+    return root // 2
+
+
 def part2(data):
-    """Solve part 2 in O(log(start)) arithmetic using closed-form triangular growth."""
-    seed = data["seed"]
+    """Solve part 2: use 1-based inverse triangular folding back into seed."""
+    seed_str = "".join(data["seed"])
+    seed_len = len(seed_str)
     start = data["start"] + 100000000000000
     length = data["length"]
 
-    # 1. Warm-up: step until curr_len >= 2 * N + 1 (at most ~len(seed) iterations)
-    warmup_steps = []
-    curr_len = len(seed)
-    N = 0
-    while curr_len < 2 * N + 1:
-        app_len = max(0, curr_len - N)
-        if app_len > 0:
-            warmup_steps.append((N, curr_len, app_len))
-            curr_len += app_len
-        N += 1
+    def find_char(pos_1based: int) -> str:
+        n = pos_1based
+        while n > seed_len:
+            n -= seed_len
+            inv_tri = _ceil_inv_triangle(n)
+            tri = inv_tri * (inv_tri + 1) // 2
+            n = tri - n + inv_tri
+        return seed_str[n - 1]
 
-    # From N0 onward, every step N appends exact (N + 1) characters
-    N0 = N
-    L0 = curr_len
-    base = N0 * (N0 + 1)
-
-    def trace_index(idx):
-        # Jump backward through the quadratic steady-state phase in O(1) per jump
-        while idx >= L0:
-            disc = 1 + 4 * (base + 2 * (idx - L0))
-            step_n = (math.isqrt(disc) - 1) // 2
-            s_start = L0 + (step_n - N0) * (step_n + N0 + 1) // 2
-            a_len = step_n + 1
-            idx = step_n + (a_len - 1 - (idx - s_start))
-
-        # Finish any remaining warm-up steps
-        for step_n, old_len, app_len in reversed(warmup_steps):
-            if idx >= old_len:
-                idx = step_n + (app_len - 1 - (idx - old_len))
-        return idx
-
-    return "".join(seed[trace_index(i)] for i in range(start - 1, start - 1 + length))
+    return "".join(find_char(i) for i in range(start, start + length))
 
 def solve(puzzle_input):
     """Solve the puzzle for the given input."""
