@@ -3,6 +3,7 @@ import os
 import time
 import re
 import copy
+import math
 
 # Add the parent directory to sys.path so we can find aoc_utils
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -36,7 +37,7 @@ def parse(file_name):
     return data
 
 def part1(data):
-    """Solve part 1."""
+    """Solve part 1: naive approach of chop, flip, and add."""
     password = copy.copy(data["seed"])
     start = data["start"]
     length = data["length"]
@@ -51,8 +52,43 @@ def part1(data):
     return "".join(password[start-1:start+length-1])
 
 def part2(data):
-    """Solve part 2."""
-    pass
+    """Solve part 2 in O(log(start)) arithmetic using closed-form triangular growth."""
+    seed = data["seed"]
+    start = data["start"] + 100000000000000
+    length = data["length"]
+
+    # 1. Warm-up: step until curr_len >= 2 * N + 1 (at most ~len(seed) iterations)
+    warmup_steps = []
+    curr_len = len(seed)
+    N = 0
+    while curr_len < 2 * N + 1:
+        app_len = max(0, curr_len - N)
+        if app_len > 0:
+            warmup_steps.append((N, curr_len, app_len))
+            curr_len += app_len
+        N += 1
+
+    # From N0 onward, every step N appends exact (N + 1) characters
+    N0 = N
+    L0 = curr_len
+    base = N0 * (N0 + 1)
+
+    def trace_index(idx):
+        # Jump backward through the quadratic steady-state phase in O(1) per jump
+        while idx >= L0:
+            disc = 1 + 4 * (base + 2 * (idx - L0))
+            step_n = (math.isqrt(disc) - 1) // 2
+            s_start = L0 + (step_n - N0) * (step_n + N0 + 1) // 2
+            a_len = step_n + 1
+            idx = step_n + (a_len - 1 - (idx - s_start))
+
+        # Finish any remaining warm-up steps
+        for step_n, old_len, app_len in reversed(warmup_steps):
+            if idx >= old_len:
+                idx = step_n + (app_len - 1 - (idx - old_len))
+        return idx
+
+    return "".join(seed[trace_index(i)] for i in range(start - 1, start - 1 + length))
 
 def solve(puzzle_input):
     """Solve the puzzle for the given input."""
